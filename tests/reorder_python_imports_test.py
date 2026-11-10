@@ -1303,6 +1303,17 @@ def test_unreadable_files_print_filename(tmpdir, capsys):
     assert filename in err
 
 
+def test_missing_file_prints_filename_and_continues(tmpdir, capsys):
+    f = tmpdir.join('f.py')
+    f.write('import sys\nimport os\n')
+    missing = str(tmpdir.join('missing.py'))
+    assert main((missing, str(f))) == 1
+    out, err = capsys.readouterr()
+    assert missing in err
+    assert 'Traceback' not in err
+    assert f.read() == 'import os\nimport sys\n'
+
+
 def test_main_stdin_fix_basic(capsys):
     input_b = b'import sys\nimport os\n'
     stdin = io.TextIOWrapper(io.BytesIO(input_b), 'UTF-8')
