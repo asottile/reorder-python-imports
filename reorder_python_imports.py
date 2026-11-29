@@ -51,6 +51,7 @@ OP = '[,.*]'
 ESCAPED_NL = r'\\\n'
 NAMES = fr'\((?:\s+|,|{NAME}|{ESCAPED_NL}|{COMMENT})*\)'
 STRING = fr'{PREFIX}(?:{DOUBLE_3}|{SINGLE_3}|{DOUBLE_1}|{SINGLE_1})'
+NOREORDER_COMMENT = re.compile(r'#[^\r\n]*noreorder')
 
 
 def _pat(base: str, pats: tuple[str, ...]) -> re.Pattern[str]:
@@ -75,7 +76,10 @@ def _tokenize(s: str) -> Generator[tuple[Tok, str]]:
         for tp, reg in TOKENIZE:
             match = reg.match(s, pos)
             if match is not None:
-                if 'noreorder' in match['comment']:
+                if (
+                        'noreorder' in match['comment'] or
+                        tp is Tok.IMPORT and NOREORDER_COMMENT.search(match[0])
+                ):
                     yield (Tok.ERROR, s[pos:])
                     return
                 else:

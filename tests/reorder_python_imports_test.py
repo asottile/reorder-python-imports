@@ -892,6 +892,21 @@ cases = pytest.mark.parametrize(
             id='noreorder inline',
         ),
         pytest.param(
+            'from os import (\n'
+            '    path,  # noreorder\n'
+            '    environ,\n'
+            ')\n'
+            'import sys\n',
+
+            'from os import (\n'
+            '    path,  # noreorder\n'
+            '    environ,\n'
+            ')\n'
+            'import sys\n',
+
+            id='noreorder inside parenthesized import',
+        ),
+        pytest.param(
             'import sys\n'
             'import reorder_python_imports\n\n'
             '# noreorder\n'
